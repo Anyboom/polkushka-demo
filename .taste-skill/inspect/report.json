@@ -1,6 +1,6 @@
 {
  "url": "/home/anyboom/projects/media-tracker/index.html",
- "at": "2026-12-08T13:09:10.563Z",
+ "at": "2026-12-08T13:45:03.656Z",
  "allow": [],
  "viewports": [
   {
@@ -28,11 +28,11 @@
     "page": {
      "height": 1330,
      "screens": 1.5,
-     "words": 273,
+     "words": 274,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 10,
+     "svg": 11,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -183,11 +183,11 @@
       },
       {
        "color": "#949494",
-       "share": 0.43
+       "share": 0.42
       },
       {
        "color": "#b4b4b4",
-       "share": 0.12
+       "share": 0.13
       },
       {
        "color": "#000000",
@@ -319,7 +319,7 @@
     "sidebar": {
      "w": 220,
      "tag": "aside",
-     "links": 5,
+     "links": 6,
      "share": 0.15
     },
     "topbar": {
@@ -437,11 +437,11 @@
     "page": {
      "height": 2436,
      "screens": 2.4,
-     "words": 273,
+     "words": 274,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 10,
+     "svg": 11,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -592,11 +592,11 @@
       },
       {
        "color": "#949494",
-       "share": 0.43
+       "share": 0.42
       },
       {
        "color": "#b4b4b4",
-       "share": 0.12
+       "share": 0.13
       },
       {
        "color": "#000000",
@@ -907,11 +907,11 @@
     "page": {
      "height": 3030,
      "screens": 3.6,
-     "words": 252,
+     "words": 253,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 10,
+     "svg": 11,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -1129,7 +1129,7 @@
       },
       {
        "color": "#b4b4b4",
-       "share": 0.13
+       "share": 0.14
       },
       {
        "color": "#000000",

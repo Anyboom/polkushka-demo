@@ -325,3 +325,22 @@ select.input {
   background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' stroke='%236b6b6b' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 select.input::-ms-expand { display: none; }
+
+/* ---------- админ-раздел ---------- */
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:disabled:hover { background: var(--surface); }
+.admin-login { max-width: 440px; margin: 40px auto 0; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+.drawer-scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 35; opacity: 0; transition: opacity var(--t-ui) ease; }
+.drawer-scrim.on { opacity: 1; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); z-index: 40;
+  background: var(--surface); padding: 20px; overflow: auto;
+  transform: translateX(102%); transition: transform var(--t-ui) var(--ease-out);
+  box-shadow: -24px 0 64px rgba(0,0,0,.35); /* taste-skill-ignore: drawer — оверлей */
+}
+.drawer.open { transform: none; }
+.drawer .kv span { color: var(--faint); }
+.drawer .row + .row { border-top: 0; }
+@media (max-width: 860px) {
+  table.lib td.c-status { padding-right: 8px; }
+}

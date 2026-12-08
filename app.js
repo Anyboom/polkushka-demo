@@ -34,6 +34,8 @@ const STATUS = {
 const ICONS = {
   menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>',
   search: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3-3"/></svg>',
+  shield: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.5 13.5 3v4.6c0 3.2-2.3 5.6-5.5 6.9C4.8 13.2 2.5 10.8 2.5 7.6V3z"/><path d="m5.6 7.8 1.7 1.7 3.1-3.4" stroke-linecap="round"/></svg>',
+  x: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg>',
   plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
   star: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
   starFill: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
@@ -183,16 +185,16 @@ const ST2T = { book: 'b', series: 's', film: 'f', game: 'g' };
 const SC2S = { t: 'todo', w: 'doing', p: 'paused', d: 'done', x: 'dropped' };
 const cleanField = (v) => String(v ?? '').replace(/[|;\n\r]/g, ' ').trim();
 
-function encodeShare(list) {
+function encodeShare(list = items, { name = sharePrefs.name, showTodo = sharePrefs.showTodo, showNotes = sharePrefs.showNotes } = {}) {
   const rows = [];
   for (const i of list) {
-    if (i.status === 'todo' && !sharePrefs.showTodo) continue;
+    if (i.status === 'todo' && !showTodo) continue;
     rows.push([ST2T[i.type], i.title, i.creator, i.year || '', i.genre,
       Object.keys(SC2S).find((k) => SC2S[k] === i.status),
       i.total ? i.progress + '/' + i.total : '', i.rating || 0, i.finished || '',
-      sharePrefs.showNotes ? (i.notes || '') : ''].map(cleanField).join('|'));
+      showNotes ? (i.notes || '') : ''].map(cleanField).join('|'));
   }
-  const raw = [sharePrefs.name, iso(TODAY), sharePrefs.showTodo ? '1' : '0', rows.join(';')].join('\n');
+  const raw = [name, iso(TODAY), showTodo ? '1' : '0', rows.join(';')].join('\n');
   return btoa(unescape(encodeURIComponent(raw))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 function decodeShare(code) {
@@ -238,15 +240,101 @@ const pill = (s) => `<span class="pill ${STATUS[s].pill}">${STATUS[s].label}</sp
 const dash = '<span class="na">—</span>';
 const rateVal = (i) => i.rating ? `<span style="color:${i.rating === 5 ? 'var(--accent)' : 'inherit'};font-weight:500" class="num">${i.rating}<small style="color:var(--faint)"> / 5</small></span>` : dash;
 
-/* ---------- каркас ---------- */
-const navIcons = { overview: ICONS.grid, library: ICONS.stack, stats: ICONS.chart, share: ICONS.share };
+/* ---------- админ-раздел: демо-данные, guard, аудит ---------- */
+const ADMIN_LS = 'polkushka.admin.v1';
+const adminState = { drawer: null, q: '', filter: 'all' };
+
+const mulberry = (seed) => () => {
+  seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+const TRANSLIT = { а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'c',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya' };
+const translit = (s) => s.toLowerCase().split('').map((c) => TRANSLIT[c] ?? (/[a-z0-9]/.test(c) ? c : '')).join('');
+const pick = (rnd, arr) => arr[Math.floor(rnd() * arr.length)];
+const dateShift = (days) => { const d = new Date(TODAY); d.setDate(d.getDate() - days); return iso(d); };
+
+const ADMIN_NAMES = ['Аня Ковалёва','Борис Мишин','Вера Лунёва','Глеб Осокин','Даша Ремез','Егор Плавин','Женя Соболь','Зина Дубко','Игорь Ватутин','Кира Ясная','Лёша Гронов','Маша Токарева','Ник Северов','Оля Печникова','Паша Гудков','Рита Засова','Сема Вересов','Тома Литвинова','Улла Мороз','Федя Бусыгин','Хоря Стеблова','Цыпа Авдеев','Чара Климов','Шура Дементьев','Эля Романова','Юра Копылов','Яна Ветрова','Артём Жуков','Вика Гончарова','Дима Ларин','Ева Соловьёва','Коля Барсов','Лиза Чаплина','Митя Рогов','Надя Лебедева','Олег Тихонов','Соня Крылова','Тёма Шилов','Фира Зотова','Юля Астахова'];
+const ADMIN_MAIL = ['gmail.com', 'mail.ru', 'yandex.ru', 'proton.me'];
+
+function genAdminData() {
+  const rnd = mulberry(424242);
+  const users = ADMIN_NAMES.map((name, i) => {
+    const username = translit(name.split(' ')[0]) + (i % 9 === 0 ? String(10 + Math.floor(rnd() * 89)) : '');
+    const n = 5 + Math.floor(rnd() * 26);
+    const items = Array.from({ length: n }, () => {
+      const src = pick(rnd, SEED);
+      const r = rnd();
+      const status = r < .25 ? 'doing' : r < .6 ? 'done' : r < .85 ? 'todo' : r < .95 ? 'paused' : 'dropped';
+      const done = status === 'done';
+      const progress = status === 'todo' ? 0 : done ? src.total : Math.floor(rnd() * src.total);
+      return {
+        title: src.title, creator: src.creator, type: src.type, year: src.year, total: src.total,
+        progress, status, rating: done && rnd() < .65 ? 3 + Math.floor(rnd() * 3) : 0,
+        finished: done ? dateShift(Math.floor(rnd() * 90)) : null,
+      };
+    });
+    const regDays = 3 + Math.floor(rnd() * 360);
+    return {
+      id: 'u' + (i + 1), name, username,
+      email: `${username}@${pick(rnd, ADMIN_MAIL)}`,
+      role: i < 2 ? 'admin' : 'user',
+      banned: i % 13 === 5, bannedReason: i % 13 === 5 ? 'Спам в публичных профилях' : '',
+      registered: dateShift(regDays), lastSeen: dateShift(Math.floor(rnd() * Math.min(30, regDays))),
+      items,
+    };
+  });
+  const shares = users.filter((_, i) => i % 4 === 1).slice(0, 8).map((u, i) => ({
+    code: Math.abs(Math.floor(mulberry(77 + i)() * 1e9)).toString(16).slice(0, 8),
+    owner: u.name, ownerUsername: u.username,
+    includeTodo: i % 2 === 0, includeNotes: i % 3 === 0,
+    created: dateShift(2 + Math.floor(rnd() * 120)), views: 10 + Math.floor(rnd() * 900),
+    active: i % 5 !== 4,
+  }));
+  return { users, shares, audit: [] };
+}
+let adminData;
+try { adminData = JSON.parse(localStorage.getItem(ADMIN_LS)) || null; } catch {}
+if (!adminData || !Array.isArray(adminData.users)) adminData = genAdminData();
+const saveAdmin = () => localStorage.setItem(ADMIN_LS, JSON.stringify(adminData));
+const adminLog = (action, target, detail = '') => {
+  adminData.audit.unshift({ at: iso(TODAY), actor: sharePrefs.name, action, target, detail });
+  adminData.audit = adminData.audit.slice(0, 60);
+  saveAdmin();
+};
+const adminUserStats = (u) => ({
+  all: u.items.length,
+  doing: u.items.filter((i) => i.status === 'doing').length,
+  done: u.items.filter((i) => i.status === 'done').length,
+  avg: (() => { const r = u.items.filter((i) => i.rating > 0); return r.length ? r.reduce((s, i) => s + i.rating, 0) / r.length : null; })(),
+});
+const userShareCode = (u) => {
+  const s = adminData.shares.find((x) => x.ownerUsername === u.username && x.active);
+  return s ? encodeShare(u.items, { name: u.name, showTodo: s.includeTodo, showNotes: s.includeNotes }) : '';
+};
+const adminFilteredList = () => {
+  const q = adminState.q.trim().toLowerCase();
+  return adminData.users.filter((u) => {
+    const hit = !q || `${u.name} ${u.username} ${u.email}`.toLowerCase().includes(q);
+    const f = adminState.filter;
+    const pass = f === 'all' ? true
+      : f === 'admin' ? u.role === 'admin'
+      : f === 'banned' ? u.banned
+      : f === 'new' ? (TODAY - parse(u.registered)) / 86400000 <= 7
+      : (TODAY - parse(u.lastSeen)) / 86400000 <= 7;
+    return hit && pass;
+  });
+};
+
+const navIcons = { overview: ICONS.grid, library: ICONS.stack, stats: ICONS.chart, share: ICONS.share, admin: ICONS.shield };
 function shell(active) {
   const navItem = (v, label) => `
     <a class="nav-item" href="#/${v}" ${active === v ? 'aria-current="page"' : ''}>${navIcons[v]}<span>${label}</span></a>`;
   return `
   <aside class="sidebar" id="sidebar">
     <div class="brand">${BRAND}<b>Полкушка</b></div>
-    <nav aria-label="Разделы">${navItem('overview', 'Обзор')}${navItem('library', 'Библиотека')}${navItem('stats', 'Статистика')}${navItem('share', 'Публичный профиль')}</nav>
+    <nav aria-label="Разделы">${navItem('overview', 'Обзор')}${navItem('library', 'Библиотека')}${navItem('stats', 'Статистика')}${navItem('share', 'Публичный профиль')}${navItem('admin', 'Админ-панель')}</nav>
     <div class="bottom">
       <div class="user"><span class="ava">${esc(sharePrefs.name[0].toUpperCase())}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sharePrefs.name)}</span><button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button></div>
     </div>
@@ -559,7 +647,230 @@ function viewDetail(id) {
   </div>`;
 }
 
-/* ---------- роутинг и отрисовка ---------- */
+/* ---------- админ-раздел ---------- */
+const ADMIN_TABS = [['dashboard', 'Обзор'], ['users', 'Пользователи'], ['shares', 'Публичные профили'], ['system', 'Система']];
+function adminTabs() {
+  return `<nav class="tabs" aria-label="Разделы админки">${ADMIN_TABS.map(([k, l]) =>
+    `<a href="#/admin/${k}" ${state.route.tab === k ? 'aria-selected="true"' : ''}>${l}</a>`).join('')}</nav>`;
+}
+function viewAdmin() {
+  const t = state.route.tab;
+  const body = t === 'users' ? viewAdminUsers() : t === 'shares' ? viewAdminShares() : t === 'system' ? viewAdminSystem() : viewAdminDashboard();
+  return `${adminTabs()}${body}`;
+}
+function viewAdminDashboard() {
+  const us = adminData.users;
+  const new7 = us.filter((u) => (TODAY - parse(u.registered)) / 86400000 <= 7).length;
+  const itemsAll = us.reduce((s, u) => s + u.items.length, 0);
+  const shares = adminData.shares.length;
+  // регистрации по неделям, 10 недель
+  const start = monday(TODAY), labels = [], values = [];
+  for (let k = 9; k >= 0; k--) { labels.push(new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short' }).format(new Date(start.getTime() - 7 * 86400000 * k))); values.push(0); }
+  for (const u of us) {
+    const diff = Math.floor((monday(parse(u.registered)) - (start.getTime() - 9 * 7 * 86400000)) / (7 * 86400000));
+    if (diff >= 0 && diff < 10) values[9 - diff]++;
+  }
+  const counts = {};
+  for (const u of us) for (const i of u.items) counts[i.title] = (counts[i.title] || 0) + 1;
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value }));
+  const byType = Object.keys(TYPES).map((t) => ({ label: TYPES[t].many, value: us.reduce((s, u) => s + u.items.filter((i) => i.type === t).length, 0) }));
+  const banned = us.filter((u) => u.banned).length;
+  return `
+  ${titleRow('Админ-панель', `${fInt(us.length)} пользователей · ${fInt(itemsAll)} позиций на всех полках · ${fInt(banned)} заблокировано`)}
+  <div class="kpis" style="margin-bottom:var(--gap)">
+    ${kpi('Пользователи', fInt(us.length), `${fInt(us.filter((u) => u.role === 'admin').length)} админов`, true)}
+    ${kpi('Новые за 7 дней', fInt(new7), 'с прошлой недели')}
+    ${kpi('Позиции', fInt(itemsAll), 'на всех полках')}
+    ${kpi('Публичные ссылки', fInt(shares), `активных ${fInt(adminData.shares.filter((s) => s.active).length)}`)}
+  </div>
+  <div class="stats-grid">
+    <section class="panel sp6"><header><h2>Регистрации по неделям</h2><span class="meta">10 недель</span></header><div class="chart" id="admRegs"></div></section>
+    <section class="panel sp6"><header><h2>Самые популярные позиции</h2><span class="meta">у скольких на полке</span></header><div class="chart" id="admTop"></div></section>
+    <section class="panel sp6"><header><h2>Типы медиа</h2><span class="meta">позиций в коллекциях</span></header><div class="chart" id="admTypes"></div></section>
+    <section class="panel sp6">
+      <header><h2>Быстрые действия</h2></header>
+      <div style="display:grid;gap:10px">
+        <button class="btn" data-admtab="users">Пользователи — ${fInt(us.length)}</button>
+        <button class="btn" data-admtab="shares">Публичные профили — ${fInt(shares)}</button>
+        <button class="btn" data-admtab="system">Экспорт и журнал действий</button>
+      </div>
+    </section>
+  </div>`;
+}
+function viewAdminUsers() {
+  const list = adminFilteredList();
+  const c = {
+    all: adminData.users.length,
+    admin: adminData.users.filter((u) => u.role === 'admin').length,
+    banned: adminData.users.filter((u) => u.banned).length,
+    new: adminData.users.filter((u) => (TODAY - parse(u.registered)) / 86400000 <= 7).length,
+    active: adminData.users.filter((u) => (TODAY - parse(u.lastSeen)) / 86400000 <= 7).length,
+  };
+  const card = (k, label, n) => `<button class="count-card" data-admfilter="${k}" aria-pressed="${state.route.tab === 'users' && adminState.filter === k}"><span class="l">${label}</span><span class="v">${fInt(n)}</span></button>`;
+  return `
+  ${titleRow('Пользователи', `Показано ${fInt(list.length)} из ${fInt(c.all)}`)}
+  <div class="count-cards" role="group" aria-label="Фильтр пользователей">
+    ${card('all', 'Все', c.all)}${card('admin', 'Админы', c.admin)}${card('banned', 'Заблокированы', c.banned)}${card('new', 'Новые за 7 дней', c.new)}${card('active', 'Активны за 7 дней', c.active)}
+  </div>
+  <div class="lib-tools">
+    <label class="search">${ICONS.search}<input id="admSearch" type="search" placeholder="Имя, логин, почта…" aria-label="Поиск пользователей" value="${esc(adminState.q)}"></label>
+  </div>
+  <section class="panel">
+    <header><h2>Аккаунты</h2><span class="meta num">${fInt(list.length)}</span></header>
+    ${list.length ? `<div class="table-wrap"><table class="lib">
+      <thead><tr><th aria-label="Аватар"></th><th>Пользователь</th><th>Роль и статус</th><th class="num">Полка</th><th class="num">Оценка</th><th>Был(а)</th></tr></thead>
+      <tbody>${list.map((u) => {
+        const st = adminUserStats(u);
+        return `<tr tabindex="0" data-admin="${u.id}">
+          <td class="c-cover"><span class="ava" style="width:32px;height:32px;border-radius:50%;background:var(--pill-acc-bg);color:var(--pill-acc-ink);display:grid;place-content:center;font-size:12px;font-weight:600">${esc(u.name[0])}</span></td>
+          <td class="c-name"><span class="who"><b>${esc(u.name)}</b><span>${esc(u.username)} · ${esc(u.email)}</span></span></td>
+          <td class="c-status" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${u.role === 'admin' ? '<span class="pill acc">Админ</span>' : '<span style="color:var(--faint);font-size:13px">Пользователь</span>'}${u.banned ? '<span class="pill neg">Заблокирован</span>' : '<span style="color:var(--faint);font-size:13px">Активен</span>'}</td>
+          <td class="num c-prog prog"><span class="t">${fInt(st.doing)}<small> в работе</small></span><span class="t" style="color:var(--faint)">${fInt(st.done)}<small> завершено · ${fInt(st.all)} всего</small></span></td>
+          <td class="num c-rating">${st.avg == null ? dash : fDec(st.avg)}</td>
+          <td class="c-added num" style="color:var(--faint);font-size:13px">${esc(daysAgo(u.lastSeen))}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div><div class="total-line">Нажмите на строку, чтобы открыть карточку пользователя</div>`
+      : '<div class="empty">Под фильтры никто не попал. <button class="card-link" id="admClear">Сбросить</button></div>'}
+  </section>
+  <div class="drawer-scrim" id="drawerScrim" hidden></div>
+  <aside class="drawer" id="userDrawer" aria-label="Карточка пользователя" hidden></aside>`;
+}
+function fillDrawer(id) {
+  const u = adminData.users.find((x) => x.id === id);
+  const dr = $('#userDrawer');
+  if (!u || !dr) { closeDrawer(); return; }
+  const st = adminUserStats(u);
+  const me = u.role === 'admin';
+  dr.innerHTML = `
+  <header style="display:flex;align-items:center;gap:12px;margin-bottom:16px">
+    <b style="font-size:16px;font-weight:600">Карточка</b><span class="spacer" style="flex:1"></span>
+    <button class="icon-btn" id="drawerClose" aria-label="Закрыть">${ICONS.x}</button>
+  </header>
+  <div style="display:flex;gap:12px;align-items:center">
+    <span class="ava" style="width:44px;height:44px;border-radius:50%;background:var(--pill-acc-bg);color:var(--pill-acc-ink);display:grid;place-content:center;font-size:16px;font-weight:600">${esc(u.name[0])}</span>
+    <div><b style="font-size:16px;font-weight:600">${esc(u.name)}</b>
+    <div style="color:var(--faint);font-size:12px;margin-top:2px">${esc(u.username)} · ${esc(u.email)}</div></div>
+    <div style="margin-left:auto;display:grid;gap:6px;justify-items:end">${u.role === 'admin' ? '<span class="pill acc">Админ</span>' : ''}${u.banned ? '<span class="pill neg">Заблокирован</span>' : ''}</div>
+  </div>
+  <div class="kpis" style="margin:16px 0">${kpi('Позиций', fInt(st.all), '')}${kpi('В работе', fInt(st.doing), '')}${kpi('Завершено', fInt(st.done), '')}${kpi('Оценка', st.avg == null ? '—' : fDec(st.avg), 'из 5')}</div>
+  <div class="kv"><span>Регистрация</span><b class="num">${esc(shortDate(u.registered))}</b></div>
+  <div class="kv"><span>Был(а) на сайте</span><b class="num">${esc(daysAgo(u.lastSeen))}</b></div>
+  <h3 style="font-size:14px;font-weight:600;margin:18px 0 8px">Полка — ${fInt(st.all)}</h3>
+  <div style="max-height:260px;overflow:auto;display:grid;gap:2px">
+    ${u.items.map((i) => `<div class="row" style="min-height:44px;padding:4px 0">${cover(i, 's')}<span class="who"><b style="font-weight:500;font-size:13px">${esc(i.title)}</b><span>${TYPES[i.type].one.toLowerCase()} · ${fInt(i.progress)}/${fInt(i.total)} ${TYPES[i.type].unit}</span></span><span style="margin-left:auto">${pill(i.status)}</span></div>`).join('')}
+  </div>
+  <h3 style="font-size:14px;font-weight:600;margin:18px 0 10px">Действия</h3>
+  <div style="display:grid;gap:8px">
+    ${u.banned
+      ? `<button class="btn" id="admUnban">Разблокировать</button><p class="hint">Причина блокировки: ${esc(u.bannedReason || '—')}</p>`
+      : `<button class="btn" id="admBan">Заблокировать</button>`}
+    ${u.role === 'admin'
+      ? `<button class="btn" id="admDemote" ${u.id === 'u1' ? 'disabled title="Нельзя снять с основного админа"' : ''}>Снять права админа</button>`
+      : `<button class="btn" id="admPromote">Сделать админом</button>`}
+    <button class="btn" id="admClearShelf">Очистить полку (${fInt(st.all)})</button>
+    <button class="btn" id="admShareLink" data-go="#p=${userShareCode(u) || ''}" ${userShareCode(u) ? '' : 'disabled title="Пользователь не публиковал профиль"'}>Открыть публичный профиль</button>
+    <button class="danger-text" id="admDelete" style="text-align:left">Удалить аккаунт навсегда</button>
+    <div id="admDeleteZone" style="display:none;gap:8px">
+      <input class="input" id="admDeleteInput" placeholder="Введите «${esc(u.name)}» для подтверждения" aria-label="Подтверждение удаления">
+      <button class="btn" id="admDeleteGo" style="border-color:var(--negative);color:var(--negative)">Удалить</button>
+    </div>
+  </div>`;
+  $('#drawerClose').addEventListener('click', closeDrawer);
+  $('#admBan')?.addEventListener('click', () => { u.banned = true; u.bannedReason = 'Заблокирован модератором'; adminLog('ban', u.name); saveAdmin(); fillDrawer(id); rerenderAdminUsers(); });
+  $('#admUnban')?.addEventListener('click', () => { u.banned = false; u.bannedReason = ''; adminLog('unban', u.name); saveAdmin(); fillDrawer(id); rerenderAdminUsers(); });
+  $('#admPromote')?.addEventListener('click', () => { u.role = 'admin'; adminLog('promote', u.name); saveAdmin(); fillDrawer(id); rerenderAdminUsers(); });
+  $('#admDemote')?.addEventListener('click', () => { if (u.id === 'u1') return; u.role = 'user'; adminLog('demote', u.name); saveAdmin(); fillDrawer(id); rerenderAdminUsers(); });
+  let clearArmed = false;
+  $('#admClearShelf').addEventListener('click', (e) => {
+    if (!clearArmed) { clearArmed = true; e.currentTarget.textContent = 'Точно очистить? Нажмите ещё раз'; setTimeout(() => { clearArmed = false; e.currentTarget.textContent = `Очистить полку (${fInt(st.all)})`; }, 3000); return; }
+    u.items = []; adminLog('clear_shelf', u.name); saveAdmin(); fillDrawer(id); rerenderAdminUsers();
+  });
+  $('#admDelete')?.addEventListener('click', () => {
+    const z = $('#admDeleteZone'); z.style.display = 'grid'; $('#admDeleteInput').focus();
+  });
+  $('#admDeleteGo')?.addEventListener('click', () => {
+    if ($('#admDeleteInput').value.trim() !== u.name) { $('#admDeleteInput').style.borderColor = 'var(--negative)'; return; }
+    adminData.users = adminData.users.filter((x) => x.id !== u.id);
+    adminLog('delete_user', u.name); saveAdmin(); closeDrawer(); render();
+  });
+}
+function closeDrawer() {
+  adminState.drawer = null;
+  const dr = $('#userDrawer'); if (dr) { dr.classList.remove('open'); setTimeout(() => { dr.hidden = true; }, 200); }
+  const sc = $('#drawerScrim'); if (sc) { sc.classList.remove('on'); setTimeout(() => { sc.hidden = true; }, 200); }
+}
+function openDrawer(id) {
+  adminState.drawer = id;
+  fillDrawer(id);
+  const dr = $('#userDrawer'), sc = $('#drawerScrim');
+  if (!dr) return;
+  dr.hidden = false; sc.hidden = false;
+  void dr.offsetWidth;                          // кадр на стартовое состояние — чтобы анимация была
+  dr.classList.add('open'); sc.classList.add('on');
+}
+function rerenderAdminUsers() {
+  if (state.route.tab !== 'users') { render(); return; }
+  const panel = $('#view section.panel');
+  if (!panel) { render(); return; }
+  render();
+}
+function viewAdminShares() {
+  const shares = adminData.shares;
+  return `
+  ${titleRow('Публичные профили', `${fInt(shares.filter((s) => s.active).length)} активных из ${fInt(shares.length)}`)}
+  <section class="panel">
+    <header><h2>Ссылки-снимки</h2><span class="meta num">${fInt(shares.length)}</span></header>
+    ${shares.length ? `<div class="table-wrap"><table class="lib">
+      <thead><tr><th>Код</th><th>Владелец</th><th>Создан</th><th class="num">Просмотры</th><th>Состав</th><th>Статус</th><th></th></tr></thead>
+      <tbody>${shares.map((s) => `<tr tabindex="0" data-sharecode="${esc(s.code)}">
+        <td class="c-name num" style="font-family:ui-monospace,monospace;font-size:13px">${esc(s.code)}</td>
+        <td><span class="who"><b>${esc(s.owner)}</b><span>@${esc(s.ownerUsername)}</span></span></td>
+        <td class="num" style="color:var(--faint);font-size:13px">${esc(shortDate(s.created))}</td>
+        <td class="num">${fInt(s.views)}</td>
+        <td><span style="font-size:13px;color:var(--muted)">${[s.includeTodo ? 'план' : '', s.includeNotes ? 'заметки' : ''].filter(Boolean).join(' · ') || 'только полка'}</span></td>
+        <td>${s.active ? '<span class="pill pos">Активна</span>' : '<span class="pill neg">Отозвана</span>'}</td>
+        <td class="num"><button class="btn ghost" data-revoke="${esc(s.code)}" style="height:30px;padding:0 10px">${s.active ? 'Отозвать' : 'Вернуть'}</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>` : '<div class="empty">Пока никто не публиковал профиль.</div>'}
+  </section>`;
+}
+function viewAdminSystem() {
+  let bytes = 0; const rows = [];
+  for (let k = 0; k < localStorage.length; k++) {
+    const key = localStorage.key(k), v = localStorage.getItem(key) || '';
+    const b = (key.length + v.length) * 2; bytes += b;
+    if (b > 512) rows.push({ key, b });
+  }
+  rows.sort((a, b) => b.b - a.b);
+  return `
+  ${titleRow('Система', 'Резервные копии, демо-данные и журнал действий модераторов')}
+  <div class="stats-grid">
+    <section class="panel sp6">
+      <header><h2>Резервная копия всего</h2><span class="meta">пользователи, полки, профили</span></header>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button class="btn" id="admExportAll">Экспорт JSON</button>
+        <label class="btn" style="cursor:pointer">Импорт JSON<input type="file" id="admImportAll" accept="application/json" hidden></label>
+      </div>
+      <p class="hint" style="margin-top:12px">Файл содержит аккаунты и их полки — храните как пароль.</p>
+    </section>
+    <section class="panel sp6">
+      <header><h2>Демо-данные</h2><span class="meta">генератор</span></header>
+      <p style="font-size:13px">Пересоздать 40 пользователей и их полки заново. Текущие демо-аккаунты и журнал будут заменены.</p>
+      <div style="margin-top:14px"><button class="danger-text" id="admRegen">Пересоздать демо-данные</button></div>
+    </section>
+    <section class="panel sp6">
+      <header><h2>Хранилище</h2><span class="meta num">${fInt(Math.round(bytes / 1024))} КБ из ~5 000</span></header>
+      ${rows.slice(0, 5).map((r) => `<div class="kv"><span>${esc(r.key)}</span><b class="num">${fInt(Math.round(r.b / 1024))} КБ</b></div>`).join('')}
+    </section>
+    <section class="panel sp6">
+      <header><h2>Журнал действий</h2><span class="meta">последние ${Math.min(10, adminData.audit.length)}</span></header>
+      ${adminData.audit.length ? adminData.audit.slice(0, 10).map((a) => `<div class="kv"><span>${esc(a.action)} · ${esc(a.target)}</span><b class="num" style="color:var(--faint);font-weight:400">${esc(shortDate(a.at))}</b></div>`).join('')
+        : '<div class="empty">Действий модераторов пока не было.</div>'}
+    </section>
+  </div>`;
+}
+
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('p=')) {
@@ -568,6 +879,7 @@ function parseHash() {
   }
   const [seg, id] = h.split('/');
   if (seg === 'item' && id) return { view: 'item', id };
+  if (seg === 'admin') return { view: 'admin', tab: ['dashboard', 'users', 'shares', 'system'].includes(id) ? id : 'dashboard' };
   if (['overview', 'library', 'stats', 'share'].includes(seg)) return { view: seg };
   return { view: 'overview' };
 }
@@ -576,7 +888,7 @@ function render() {
   const app = $('#app') || document.body;
   const view = state.route.view;
   const guest = view === 'public';
-  const views = { overview: viewOverview, library: viewLibrary, stats: viewStats, share: viewShare, item: () => viewDetail(state.route.id), public: () => viewPublic() };
+  const views = { overview: viewOverview, library: viewLibrary, stats: viewStats, share: viewShare, item: () => viewDetail(state.route.id), public: () => viewPublic(), admin: () => viewAdmin() };
   if (guest) {
     // гостевая страница — без сайдбара и шапки: одна колонка по центру
     const d = state.route.data;
@@ -587,7 +899,7 @@ function render() {
       <button class="icon-btn pub-theme" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button>`;
   } else {
     app.className = 'app';
-    app.innerHTML = shell(view === 'item' ? 'library' : view);
+    app.innerHTML = shell(view === 'item' ? 'library' : view === 'admin' ? 'admin' : view);
     $('#view').innerHTML = views[view]();
   }
   bindShell(); bindView();
@@ -595,6 +907,32 @@ function render() {
   window.scrollTo(0, 0);
 }
 
+function adminEscClose(e) { if (e.key === 'Escape' && adminState.drawer) closeDrawer(); }
+function rerenderAdminTable() {
+  const panel = $('#view section.panel');
+  const list = adminFilteredList();
+  const head = panel?.querySelector('header .meta');
+  if (head) head.textContent = fInt(list.length);
+  const tb = panel?.querySelector('tbody');
+  if (!tb) return;
+  tb.innerHTML = list.map((u) => {
+    const st = adminUserStats(u);
+    return `<tr tabindex="0" data-admin="${u.id}">
+      <td class="c-cover"><span class="ava" style="width:32px;height:32px;border-radius:50%;background:var(--pill-acc-bg);color:var(--pill-acc-ink);display:grid;place-content:center;font-size:12px;font-weight:600">${esc(u.name[0])}</span></td>
+      <td class="c-name"><span class="who"><b>${esc(u.name)}</b><span>${esc(u.username)} · ${esc(u.email)}</span></span></td>
+      <td class="c-status" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${u.role === 'admin' ? '<span class="pill acc">Админ</span>' : '<span style="color:var(--faint);font-size:13px">Пользователь</span>'}${u.banned ? '<span class="pill neg">Заблокирован</span>' : '<span style="color:var(--faint);font-size:13px">Активен</span>'}</td>
+      <td class="num c-prog prog"><span class="t">${fInt(st.doing)}<small> в работе</small></span><span class="t" style="color:var(--faint)">${fInt(st.done)}<small> завершено · ${fInt(st.all)} всего</small></span></td>
+      <td class="num c-rating">${st.avg == null ? dash : fDec(st.avg)}</td>
+      <td class="c-added num" style="color:var(--faint);font-size:13px">${esc(daysAgo(u.lastSeen))}</td>
+    </tr>`;
+  }).join('');
+  const tr = panel.querySelector('.total-line');
+  if (tr) tr.textContent = 'Нажмите на строку, чтобы открыть карточку пользователя';
+  $$('tr[data-admin]').forEach((row) => {
+    row.addEventListener('click', () => openDrawer(row.dataset.admin));
+    row.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(row.dataset.admin); } });
+  });
+}
 function drawCharts() {
   const el = (id) => document.getElementById(id);
   if (el('chartWeeks')) {
@@ -635,6 +973,24 @@ function drawCharts() {
     const hl = wk.values[cur] > 0 ? cur : wk.values.indexOf(Math.max(...wk.values));
     Charts.bars(el('pubWeeks'), { labels: wk.labels, values: wk.values, highlight: hl, height: 210, format: fInt });
     el('pubWeeks').setAttribute('aria-label', 'Завершённые позиции по неделям на момент ссылки');
+  }
+  if (el('admRegs')) {
+    const start = monday(TODAY), labels = [], values = [];
+    for (let k = 9; k >= 0; k--) { labels.push(new Intl.DateTimeFormat('ru', { day: 'numeric', month: 'short' }).format(new Date(start.getTime() - 7 * 86400000 * k))); values.push(0); }
+    for (const u of adminData.users) {
+      const diff = Math.floor((monday(parse(u.registered)) - (start.getTime() - 9 * 7 * 86400000)) / (7 * 86400000));
+      if (diff >= 0 && diff < 10) values[9 - diff]++;
+    }
+    const hl = values[values.length - 1] > 0 ? values.length - 1 : values.indexOf(Math.max(...values));
+    Charts.bars(el('admRegs'), { labels, values, highlight: hl, height: 210, format: fInt });
+  }
+  if (el('admTop')) {
+    const counts = {};
+    for (const u of adminData.users) for (const i of u.items) counts[i.title] = (counts[i.title] || 0) + 1;
+    Charts.barList(el('admTop'), Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([label, value]) => ({ label, value })), { thin: true, format: fInt });
+  }
+  if (el('admTypes')) {
+    Charts.barList(el('admTypes'), Object.keys(TYPES).map((t) => ({ label: TYPES[t].many, value: adminData.users.reduce((s, u) => s + u.items.filter((i) => i.type === t).length, 0) })), { thin: true, format: fInt });
   }
 }
 function goalsData() {
@@ -897,6 +1253,68 @@ function bindView() {
       if (st) { st.textContent = ok ? 'Ссылка скопирована' : 'Не вышло — выделите адрес строки браузера'; setTimeout(() => { st.textContent = ''; }, 2500); }
     });
     $('#guestBtn')?.addEventListener('click', () => { location.hash = '#p=' + encodeShare(items); });
+  }
+
+  if (view === 'admin') {
+    $$('[data-admtab]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/admin/' + b.dataset.admtab; }));
+    document.addEventListener('keydown', adminEscClose);
+
+    if (state.route.tab === 'users') {
+      $$('.count-card[data-admfilter]').forEach((b) => b.addEventListener('click', () => { adminState.filter = b.dataset.admfilter; adminState.drawer = null; render(); }));
+      $('#admSearch')?.addEventListener('input', (e) => { adminState.q = e.target.value; rerenderAdminTable(); });
+      $$('tr[data-admin]').forEach((tr) => {
+        tr.addEventListener('click', () => openDrawer(tr.dataset.admin));
+        tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrawer(tr.dataset.admin); } });
+      });
+      $('#drawerScrim')?.addEventListener('click', closeDrawer);
+      if (adminState.drawer) { fillDrawer(adminState.drawer); const dr = $('#userDrawer'); if (dr) { dr.hidden = false; dr.classList.add('open'); const sc = $('#drawerScrim'); if (sc) { sc.hidden = false; sc.classList.add('on'); } } }
+      $('#admClear')?.addEventListener('click', () => { adminState.q = ''; adminState.filter = 'all'; render(); });
+    }
+
+    if (state.route.tab === 'shares') {
+      $$('tr[data-sharecode]').forEach((tr) => {
+        const open = () => {
+          const s = adminData.shares.find((x) => x.code === tr.dataset.sharecode);
+          const u = adminData.users.find((x) => x.username === s?.ownerUsername);
+          if (s && u) location.hash = '#p=' + encodeShare(u.items, { name: s.owner, showTodo: s.includeTodo, showNotes: s.includeNotes });
+        };
+        tr.addEventListener('click', open);
+        tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+      });
+      $$('[data-revoke]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const s = adminData.shares.find((x) => x.code === b.dataset.revoke);
+        if (!s) return;
+        s.active = !s.active; adminLog(s.active ? 'share_restore' : 'share_revoke', s.owner, s.code); saveAdmin(); render();
+      }));
+    }
+
+    if (state.route.tab === 'system') {
+      $('#admExportAll')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(adminData, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = 'polkushka-admin.json'; a.click();
+        URL.revokeObjectURL(a.href);
+      });
+      $('#admImportAll')?.addEventListener('change', (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          try {
+            const d = JSON.parse(fr.result);
+            if (!Array.isArray(d.users)) throw new Error('bad');
+            adminData = { users: d.users, shares: d.shares || [], audit: d.audit || [] };
+            saveAdmin(); render();
+          } catch { alert('Файл не похож на экспорт админ-панели.'); }
+        };
+        fr.readAsText(f);
+      });
+      let regenArmed = false;
+      $('#admRegen')?.addEventListener('click', (e) => {
+        if (!regenArmed) { regenArmed = true; e.currentTarget.textContent = 'Точно пересоздать? Нажмите ещё раз'; setTimeout(() => { regenArmed = false; e.currentTarget.textContent = 'Пересоздать демо-данные'; }, 3000); return; }
+        adminData = genAdminData(); saveAdmin(); adminLog('regen_demo', 'демо-данные'); render();
+      });
+    }
   }
 
   if (view === 'item') {
