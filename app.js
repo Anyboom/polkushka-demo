@@ -247,17 +247,18 @@ function shell(active) {
   <aside class="sidebar" id="sidebar">
     <div class="brand">${BRAND}<b>Полкушка</b></div>
     <nav aria-label="Разделы">${navItem('overview', 'Обзор')}${navItem('library', 'Библиотека')}${navItem('stats', 'Статистика')}${navItem('share', 'Публичный профиль')}</nav>
-    <div class="user"><span class="ava">${esc(sharePrefs.name[0].toUpperCase())}</span><span>${esc(sharePrefs.name)} · личная полка</span></div>
+    <div class="bottom">
+      <div class="user"><span class="ava">${esc(sharePrefs.name[0].toUpperCase())}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sharePrefs.name)}</span><button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button></div>
+    </div>
   </aside>
-  <header class="topbar">
-    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Открыть меню" aria-expanded="false">${ICONS.menu}</button>
-    <label class="search">${ICONS.search}<input id="topSearch" type="search" placeholder="Поиск по полке…" aria-label="Поиск по полке" value="${esc(state.filters.q)}"></label>
-    <span class="spacer"></span>
-    <button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button>
-    <span class="profile"><span class="ava" aria-hidden="true">${esc(sharePrefs.name[0].toUpperCase())}</span>${esc(sharePrefs.name)}</span>
-  </header>
-  <div class="scrim" id="scrim" hidden></div>
-  <main class="canvas" id="view"></main>
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Открыть меню" aria-expanded="false">${ICONS.menu}</button>
+      <label class="search">${ICONS.search}<input id="topSearch" type="search" placeholder="Поиск по полке…" aria-label="Поиск по полке" value="${esc(state.filters.q)}"></label>
+    </header>
+    <div class="scrim" id="scrim" hidden></div>
+    <main class="canvas" id="view"></main>
+  </div>
   <dialog id="addDialog" aria-label="Добавить позицию">
     <form class="dialog-pad" id="addForm" method="dialog">
       <h2>Добавить на полку</h2>

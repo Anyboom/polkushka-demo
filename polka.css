@@ -50,10 +50,10 @@ body { font-size: var(--fs-body); }
 p { color: var(--muted); }
 
 /* ---------- каркас поверх app.css: строки сетки ---------- */
-.app { grid-template-rows: 64px minmax(0, 1fr); }
-.app > .sidebar { grid-row: 1 / span 2; }
-.app > .topbar { grid-row: 1; grid-column: 2; }
-.app > .canvas { grid-row: 2; grid-column: 2; max-width: 1200px; }
+:root { --content-max: 1240px; }
+.app { grid-template-rows: minmax(0, 1fr); }
+.app > .sidebar { grid-row: 1; }
+.app > .main { grid-column: 2; min-width: 0; }
 
 /* ---------- верхняя планка ---------- */
 .topbar {
@@ -80,8 +80,9 @@ p { color: var(--muted); }
 .nav-item svg { width: 16px; height: 16px; }
 .nav-item:hover { background: var(--raised); color: var(--text); }
 .nav-item[aria-current="page"] { background: none; color: var(--text); }
-.sidebar .user { display: flex; align-items: center; gap: 10px; margin: 12px 8px 0; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; }
-.sidebar .user .ava { width: 26px; height: 26px; border-radius: 50%; background: var(--pill-acc-bg); color: var(--pill-acc-ink); display: grid; place-content: center; font-size: 11px; font-weight: 600; }
+.sidebar .bottom { margin-top: auto; }
+.sidebar .user { display: flex; align-items: center; gap: 10px; margin: 12px 8px 0; padding-top: 12px; color: var(--muted); font-size: 13px; }
+.sidebar .user .ava { width: 26px; height: 26px; border-radius: 50%; background: var(--pill-acc-bg); color: var(--pill-acc-ink); display: grid; place-content: center; font-size: 11px; font-weight: 600; flex: none; }
 
 /* ---------- обложки (нарисованы кодом: цветная подложка + название) ---------- */
 .cover {
@@ -281,7 +282,7 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 .title-row .btn { white-space: nowrap; }
 
 /* ---------- гостевая страница публичного профиля: одна колонка по центру ---------- */
-.pub-page { max-width: 1148px; margin: 0 auto; padding: 56px 28px 88px; }
+.pub-page { width: 100%; max-width: 1148px; margin: 0 auto; padding: 56px 28px 88px; }
 .pub-theme { position: fixed; top: 20px; right: 20px; z-index: 10; }
 .pub-head { margin-bottom: 20px; }
 .pub-head .brand { margin: 0 0 26px; padding: 0; display: flex; align-items: center; gap: 10px; }
@@ -293,3 +294,19 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
   .pub-page { padding: 24px 16px 64px; }
   .pub-head h1 { font-size: 24px; }
 }
+/* на широкой гостевой странице полка набирает больше колонок вместо растягивания обложек */
+.pub-page .shelf { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); justify-content: space-between; column-gap: 24px; }
+.pub-page .shelf .cell { justify-items: start; }
+.pub-page .shelf .cell .cover { width: 100%; }
+
+/* центрированная колонка: планка и канвас делят одну ось */
+.main { display: block; min-width: 0; }
+.canvas { width: 100%; max-width: var(--content-max); margin: 0 auto; }
+.topbar { padding-inline: max(24px, calc((100% - var(--content-max)) / 2 + 28px)); }
+
+/* шапка без линии и без своего тона: разделение чистым воздухом; фон — общий с полкой */
+.topbar { border-bottom: 0; background: var(--ground); }
+
+/* профиль и тема живут в сайдбаре, планка держит только меню и поиск */
+.sidebar .user { display: flex; align-items: center; gap: 10px; }
+.sidebar .user .icon-btn { width: 30px; height: 30px; margin-left: auto; border: 0; padding: 0; flex: none; }

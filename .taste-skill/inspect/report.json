@@ -1,6 +1,6 @@
 {
  "url": "/home/anyboom/projects/media-tracker/index.html",
- "at": "2026-12-08T09:49:39.194Z",
+ "at": "2026-12-08T13:02:28.737Z",
  "allow": [],
  "viewports": [
   {
@@ -9,8 +9,8 @@
    "load": "load",
    "screens": 2,
    "filled": [
-    0.66,
-    0.75
+    0.69,
+    0.8
    ],
    "motion": {
     "elements": 0,
@@ -28,7 +28,7 @@
     "page": {
      "height": 1330,
      "screens": 1.5,
-     "words": 278,
+     "words": 273,
      "img": 0,
      "video": 0,
      "canvas": 0,
@@ -183,11 +183,11 @@
       },
       {
        "color": "#949494",
-       "share": 0.42
+       "share": 0.43
       },
       {
        "color": "#b4b4b4",
-       "share": 0.13
+       "share": 0.12
       },
       {
        "color": "#000000",
@@ -230,9 +230,9 @@
      "scrims": 0,
      "gradientSamples": [],
      "gradientText": 0,
-     "hairlines": 10,
+     "hairlines": 9,
      "hairlineSamples": [
-      "header.topbar 1220px",
+      "div.row 342px",
       "div.row 342px",
       "div.row 342px",
       "div.row 342px",
@@ -269,7 +269,7 @@
     "pageH": 1330,
     "margins": {
      "left": 46,
-     "right": 61
+     "right": 49
     },
     "sections": [],
     "gaps": [],
@@ -288,7 +288,7 @@
       "n": 2
      },
      {
-      "x": 1016,
+      "x": 1036,
       "n": 2
      },
      {
@@ -304,7 +304,7 @@
     "voidShare": 0.11,
     "voidBox": {
      "x": 0,
-     "y": 300,
+     "y": 240,
      "w": 240,
      "h": 600
     }
@@ -319,15 +319,15 @@
     "sidebar": {
      "w": 220,
      "tag": "aside",
-     "links": 4,
+     "links": 5,
      "share": 0.15
     },
     "topbar": {
      "h": 64
     },
     "canvas": {
-     "left": 37,
-     "right": 61
+     "left": 39,
+     "right": 49
     },
     "hero": {
      "text": "Обзор",
@@ -407,7 +407,7 @@
      "size": 20,
      "top": 92
     },
-    "colourShare": 0.005
+    "colourShare": 0.004
    },
    "consoleErrors": []
   },
@@ -418,8 +418,8 @@
    "screens": 3,
    "filled": [
     0.81,
-    0.82,
-    0.85
+    0.81,
+    0.84
    ],
    "motion": {
     "elements": 0,
@@ -437,7 +437,7 @@
     "page": {
      "height": 2436,
      "screens": 2.4,
-     "words": 278,
+     "words": 273,
      "img": 0,
      "video": 0,
      "canvas": 0,
@@ -592,11 +592,11 @@
       },
       {
        "color": "#949494",
-       "share": 0.42
+       "share": 0.43
       },
       {
        "color": "#b4b4b4",
-       "share": 0.13
+       "share": 0.12
       },
       {
        "color": "#000000",
@@ -639,12 +639,12 @@
      "scrims": 0,
      "gradientSamples": [],
      "gradientText": 0,
-     "hairlines": 13,
+     "hairlines": 11,
      "hairlineSamples": [
-      "div.user 728px",
-      "header.topbar 768px",
       "div.kpi 367px",
       "div.kpi 367px",
+      "div.row 694px",
+      "div.row 694px",
       "div.row 694px"
      ],
      "outlinedBoxes": 5,
@@ -677,8 +677,8 @@
     },
     "pageH": 2436,
     "margins": {
-     "left": 16,
-     "right": 29
+     "left": 24,
+     "right": 37
     },
     "sections": [
      {
@@ -791,8 +791,8 @@
      "h": 52
     },
     "canvas": {
-     "left": 16,
-     "right": 29
+     "left": 24,
+     "right": 37
     },
     "hero": {
      "text": "Обзор",
@@ -886,10 +886,10 @@
    "load": "load",
    "screens": 4,
    "filled": [
-    0.7,
-    0.88,
-    0.75,
-    0.77
+    0.69,
+    0.86,
+    0.74,
+    0.76
    ],
    "motion": {
     "elements": 0,
@@ -907,7 +907,7 @@
     "page": {
      "height": 3030,
      "screens": 3.6,
-     "words": 257,
+     "words": 252,
      "img": 0,
      "video": 0,
      "canvas": 0,
@@ -1121,15 +1121,15 @@
      "textColors": [
       {
        "color": "#949494",
-       "share": 0.46
+       "share": 0.47
       },
       {
        "color": "#ffffff",
-       "share": 0.38
+       "share": 0.39
       },
       {
        "color": "#b4b4b4",
-       "share": 0.15
+       "share": 0.13
       },
       {
        "color": "#000000",
@@ -1172,10 +1172,10 @@
      "scrims": 0,
      "gradientSamples": [],
      "gradientText": 0,
-     "hairlines": 11,
+     "hairlines": 9,
      "hairlineSamples": [
-      "div.user 350px",
-      "header.topbar 390px",
+      "div.row 316px",
+      "div.row 316px",
       "div.row 316px",
       "div.row 316px",
       "div.row 316px"
