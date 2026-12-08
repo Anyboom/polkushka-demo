@@ -1,6 +1,6 @@
 {
  "url": "/home/anyboom/projects/media-tracker/index.html",
- "at": "2026-12-08T13:45:03.656Z",
+ "at": "2026-12-08T13:49:02.249Z",
  "allow": [],
  "viewports": [
   {
@@ -9,8 +9,8 @@
    "load": "load",
    "screens": 2,
    "filled": [
-    0.69,
-    0.8
+    0.67,
+    0.77
    ],
    "motion": {
     "elements": 0,
@@ -269,7 +269,7 @@
     "pageH": 1330,
     "margins": {
      "left": 46,
-     "right": 49
+     "right": 64
     },
     "sections": [],
     "gaps": [],
@@ -288,7 +288,7 @@
       "n": 2
      },
      {
-      "x": 1036,
+      "x": 1021,
       "n": 2
      },
      {
@@ -327,7 +327,7 @@
     },
     "canvas": {
      "left": 39,
-     "right": 49
+     "right": 64
     },
     "hero": {
      "text": "Обзор",
@@ -407,7 +407,7 @@
      "size": 20,
      "top": 92
     },
-    "colourShare": 0.004
+    "colourShare": 0.003
    },
    "consoleErrors": []
   },
@@ -435,7 +435,7 @@
      "h": 1024
     },
     "page": {
-     "height": 2436,
+     "height": 2431,
      "screens": 2.4,
      "words": 274,
      "img": 0,
@@ -498,7 +498,7 @@
       "mono": false,
       "align": "left",
       "position": "left",
-      "widthRatio": 0.43,
+      "widthRatio": 0.42,
       "top": 179,
       "tag": "div",
       "kind": "heading"
@@ -641,11 +641,11 @@
      "gradientText": 0,
      "hairlines": 11,
      "hairlineSamples": [
-      "div.kpi 367px",
-      "div.kpi 367px",
-      "div.row 694px",
-      "div.row 694px",
-      "div.row 694px"
+      "div.kpi 360px",
+      "div.kpi 360px",
+      "div.row 679px",
+      "div.row 679px",
+      "div.row 679px"
      ],
      "outlinedBoxes": 5,
      "dashed": 0,
@@ -675,10 +675,10 @@
      "w": 768,
      "h": 1024
     },
-    "pageH": 2436,
+    "pageH": 2431,
     "margins": {
      "left": 24,
-     "right": 37
+     "right": 52
     },
     "sections": [
      {
@@ -688,16 +688,16 @@
       "height": 231,
       "words": 27,
       "media": 0,
-      "middle": 215,
+      "middle": 208,
       "heading": {
        "text": "11",
        "size": 30,
        "tag": "div"
       },
       "left": 37,
-      "right": 234,
+      "right": 242,
       "textLeft": 37,
-      "textRight": 234,
+      "textRight": 242,
       "fullBleed": false,
       "footer": false,
       "hero": true,
@@ -708,7 +708,7 @@
       "sel": "div.main-col",
       "tag": "div",
       "top": 381,
-      "height": 984,
+      "height": 979,
       "words": 104,
       "media": 1,
       "middle": 0,
@@ -718,9 +718,9 @@
        "tag": "h2"
       },
       "left": 37,
-      "right": 37,
+      "right": 52,
       "textLeft": 37,
-      "textRight": 37,
+      "textRight": 52,
       "fullBleed": false,
       "footer": false,
       "hero": true,
@@ -730,20 +730,20 @@
      {
       "sel": "div.rail",
       "tag": "div",
-      "top": 1379,
+      "top": 1374,
       "height": 1024,
       "words": 103,
       "media": 0,
-      "middle": 348,
+      "middle": 333,
       "heading": {
        "text": "Дальше",
        "size": 16,
        "tag": "h2"
       },
       "left": 24,
-      "right": 37,
+      "right": 52,
       "textLeft": 24,
-      "textRight": 37,
+      "textRight": 52,
       "fullBleed": false,
       "footer": true,
       "hero": false,
@@ -792,7 +792,7 @@
     },
     "canvas": {
      "left": 24,
-     "right": 37
+     "right": 52
     },
     "hero": {
      "text": "Обзор",
@@ -876,7 +876,7 @@
      "size": 20,
      "top": 68
     },
-    "colourShare": 0.006
+    "colourShare": 0.005
    },
    "consoleErrors": []
   },

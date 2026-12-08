@@ -344,3 +344,14 @@ select.input::-ms-expand { display: none; }
 @media (max-width: 860px) {
   table.lib td.c-status { padding-right: 8px; }
 }
+
+/* скроллбар всегда резервирует место: страница не прыгает при переходах и под модалкой */
+html { scrollbar-gutter: stable; }
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+
+/* фокус в полях: без обводки-контура внутри поля; граница подсвечивается сама */
+.search input, .input, .notes textarea { outline: none; }
+.input:focus, .notes textarea:focus { border-color: var(--accent); }
+.search:focus-within { border-color: var(--accent); }
+.search:focus-within svg { color: var(--muted); }
