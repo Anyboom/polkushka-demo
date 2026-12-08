@@ -211,11 +211,12 @@ table.lib tbody tr:focus-visible { outline: 2px solid var(--accent); outline-off
 .kv b { font-weight: 500; text-align: right; }
 
 /* ---------- диалог добавления ---------- */
-dialog { border: 0; padding: 0; background: var(--surface); color: var(--text); border-radius: 20px; width: min(460px, calc(100vw - 32px)); box-shadow: 0 24px 64px rgba(0,0,0,.5); /* taste-skill-ignore: dialog — настоящий оверлей */ }
+dialog { border: 0; padding: 0; background: var(--surface); color: var(--text); border-radius: 20px; width: min(460px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-shadow: 0 24px 64px rgba(0,0,0,.5); /* taste-skill-ignore: dialog — настоящий оверлей */ }
 dialog::backdrop { background: rgba(0,0,0,.6); }
-.dialog-pad { padding: 24px; display: grid; gap: 14px; }
+.dialog-pad { padding: 24px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .dialog-pad h2 { font-size: 16px; font-weight: 600; }
-.dialog-pad .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dialog-pad .input { width: 100%; min-width: 0; }
+.dialog-pad .row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .dialog-pad .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
 
 /* ---------- пустые состояния и прочее ---------- */
@@ -310,3 +311,17 @@ dialog::backdrop { background: rgba(0,0,0,.6); }
 /* профиль и тема живут в сайдбаре, планка держит только меню и поиск */
 .sidebar .user { display: flex; align-items: center; gap: 10px; }
 .sidebar .user .icon-btn { width: 30px; height: 30px; margin-left: auto; border: 0; padding: 0; flex: none; }
+
+/* селекты со своей стрелкой вместо системной */
+select.input {
+  appearance: none; -webkit-appearance: none;
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' stroke='%23949494' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+  background-size: 13px 13px;
+}
+:root:not([data-theme="dark"]) select.input {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6.2l4 4 4-4' stroke='%236b6b6b' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+select.input::-ms-expand { display: none; }

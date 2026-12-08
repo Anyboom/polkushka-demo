@@ -771,11 +771,16 @@ function bindShell() {
   $$('#sidebar .nav-item').forEach((a) => a.addEventListener('click', closeMenu));
 
   const dlg = $('#addDialog');
+  // клик по затемнению (вне формы) закрывает окно; Esc закрывает сам <dialog>
+  dlg?.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  const lockScroll = (on) => { document.documentElement.style.overflow = on ? 'hidden' : ''; };
+  dlg?.addEventListener('close', () => lockScroll(false));
   $('#addBtn')?.addEventListener('click', () => {
     const sel = $('#f-type'), l = $('#l-creator');
     const syncCreator = () => { l.textContent = TYPES[sel.value].creator; $('#u-total').textContent = TYPES[sel.value].unit; };
     sel.addEventListener('change', syncCreator); syncCreator();
     dlg.showModal();
+    lockScroll(true);
   });
   $('#addCancel')?.addEventListener('click', () => dlg.close());
   $('#addForm')?.addEventListener('submit', (e) => {
