@@ -1,6 +1,6 @@
 {
  "url": "/home/anyboom/projects/media-tracker/index.html",
- "at": "2026-12-08T13:49:02.249Z",
+ "at": "2026-12-09T09:44:40.532Z",
  "allow": [],
  "viewports": [
   {
@@ -28,11 +28,11 @@
     "page": {
      "height": 1330,
      "screens": 1.5,
-     "words": 274,
+     "words": 275,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 11,
+     "svg": 12,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -142,7 +142,7 @@
      "microSamples": [],
      "upperShare": 0,
      "centerShare": 0.05,
-     "smallText": 12
+     "smallText": 11
     },
     "eyebrows": [
      {
@@ -301,12 +301,12 @@
     "stage": false,
     "explains": false,
     "slivers": [],
-    "voidShare": 0.11,
+    "voidShare": 0.1,
     "voidBox": {
      "x": 0,
-     "y": 240,
+     "y": 300,
      "w": 240,
-     "h": 600
+     "h": 540
     }
    },
    "app": {
@@ -319,7 +319,7 @@
     "sidebar": {
      "w": 220,
      "tag": "aside",
-     "links": 6,
+     "links": 7,
      "share": 0.15
     },
     "topbar": {
@@ -389,7 +389,7 @@
     "chartHues": 1,
     "placeholders": [],
     "type": {
-     "under13": 0.23,
+     "under13": 0.21,
      "tiny": 0,
      "tinySamples": [],
      "sizes": [
@@ -437,11 +437,11 @@
     "page": {
      "height": 2431,
      "screens": 2.4,
-     "words": 274,
+     "words": 275,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 11,
+     "svg": 12,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -551,7 +551,7 @@
      "microSamples": [],
      "upperShare": 0,
      "centerShare": 0.05,
-     "smallText": 12
+     "smallText": 11
     },
     "eyebrows": [
      {
@@ -709,7 +709,7 @@
       "tag": "div",
       "top": 381,
       "height": 979,
-      "words": 104,
+      "words": 103,
       "media": 1,
       "middle": 0,
       "heading": {
@@ -858,7 +858,7 @@
     "chartHues": 1,
     "placeholders": [],
     "type": {
-     "under13": 0.23,
+     "under13": 0.21,
      "tiny": 0,
      "tinySamples": [],
      "sizes": [
@@ -888,7 +888,7 @@
    "filled": [
     0.69,
     0.86,
-    0.74,
+    0.78,
     0.76
    ],
    "motion": {
@@ -905,13 +905,13 @@
      "h": 844
     },
     "page": {
-     "height": 3030,
+     "height": 3051,
      "screens": 3.6,
-     "words": 253,
+     "words": 254,
      "img": 0,
      "video": 0,
      "canvas": 0,
-     "svg": 11,
+     "svg": 12,
      "sections": 2,
      "horizontalOverflow": 0,
      "overflowCulprits": [],
@@ -1084,7 +1084,7 @@
      "microSamples": [],
      "upperShare": 0,
      "centerShare": 0.06,
-     "smallText": 7
+     "smallText": 6
     },
     "eyebrows": [
      {
@@ -1121,15 +1121,15 @@
      "textColors": [
       {
        "color": "#949494",
-       "share": 0.47
+       "share": 0.46
       },
       {
        "color": "#ffffff",
-       "share": 0.39
+       "share": 0.38
       },
       {
        "color": "#b4b4b4",
-       "share": 0.14
+       "share": 0.15
       },
       {
        "color": "#000000",
@@ -1208,7 +1208,7 @@
      "w": 390,
      "h": 844
     },
-    "pageH": 3030,
+    "pageH": 3051,
     "margins": {
      "left": 16,
      "right": 37
@@ -1265,7 +1265,7 @@
       "tag": "section",
       "top": 473,
       "height": 1144,
-      "words": 77,
+      "words": 76,
       "media": 0,
       "middle": 2,
       "heading": {
@@ -1287,7 +1287,7 @@
       "sel": "section.panel",
       "tag": "section",
       "top": 1631,
-      "height": 329,
+      "height": 350,
       "words": 8,
       "media": 1,
       "middle": 0,
@@ -1299,7 +1299,7 @@
       "left": 37,
       "right": 37,
       "textLeft": 37,
-      "textRight": 37,
+      "textRight": 46,
       "fullBleed": false,
       "footer": false,
       "hero": false,
@@ -1309,7 +1309,7 @@
      {
       "sel": "div.rail",
       "tag": "div",
-      "top": 1974,
+      "top": 1995,
       "height": 1024,
       "words": 103,
       "media": 0,
@@ -1437,7 +1437,7 @@
     "chartHues": 1,
     "placeholders": [],
     "type": {
-     "under13": 0.16,
+     "under13": 0.14,
      "tiny": 0,
      "tinySamples": [],
      "sizes": [

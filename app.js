@@ -35,6 +35,7 @@ const ICONS = {
   menu: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 4.5h12M2 8h12M2 11.5h12"/></svg>',
   search: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="m13.5 13.5-3-3"/></svg>',
   shield: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.5 13.5 3v4.6c0 3.2-2.3 5.6-5.5 6.9C4.8 13.2 2.5 10.8 2.5 7.6V3z"/><path d="m5.6 7.8 1.7 1.7 3.1-3.4" stroke-linecap="round"/></svg>',
+  friends: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="6" cy="5.4" r="2.3"/><path d="M1.8 13.3c.6-2.2 2.2-3.3 4.2-3.3s3.6 1.1 4.2 3.3"/><circle cx="11.6" cy="6.4" r="1.9"/><path d="M11 10.1c1.8.2 2.9 1.2 3.3 3.1"/></svg>',
   x: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg>',
   plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>',
   star: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>',
@@ -124,7 +125,7 @@ const state = {
 function byType(t, list = items) { return list.filter((i) => i.type === t); }
 function inYear(i) { return i.finished && i.finished.startsWith('2026'); }
 const doing = (list = items) => list.filter((i) => i.status === 'doing').sort((a, b) => String(b.last || b.added).localeCompare(String(a.last || a.added)));
-const todo = (list = items) => list.filter((i) => i.status === 'todo').sort((a, b) => b.added.localeCompare(a.added));
+const todo = (list = items) => list.filter((i) => i.status === 'todo').sort((a, b) => String(b.added || '').localeCompare(String(a.added || '')));
 const doneYear = (list = items) => list.filter((i) => i.status === 'done' && inYear(i)).sort((a, b) => b.finished.localeCompare(a.finished));
 const doneTotal = (list = items) => list.filter((i) => i.status === 'done');
 const avg = (arr) => { const r = arr.filter((i) => i.rating > 0); return r.length ? r.reduce((s, i) => s + i.rating, 0) / r.length : null; };
@@ -309,6 +310,14 @@ const adminUserStats = (u) => ({
   done: u.items.filter((i) => i.status === 'done').length,
   avg: (() => { const r = u.items.filter((i) => i.rating > 0); return r.length ? r.reduce((s, i) => s + i.rating, 0) / r.length : null; })(),
 });
+/* ---------- друзья: заявки, подписки, полки друзей (демо-каталог = админ-данные) ---------- */
+const FRIENDS_LS = 'polkushka.friends.v1';
+const friendsState = { friends: ['u5', 'u9'], incoming: ['u12'], outgoing: [], findQ: '' };
+try { Object.assign(friendsState, JSON.parse(localStorage.getItem(FRIENDS_LS)) || {}); } catch {}
+const saveFriends = () => localStorage.setItem(FRIENDS_LS, JSON.stringify({ friends: friendsState.friends, incoming: friendsState.incoming, outgoing: friendsState.outgoing }));
+const friendUser = (id) => adminData.users.find((u) => u.id === id);
+const friendsOf = () => friendsState.friends.map(friendUser).filter(Boolean);
+
 const userShareCode = (u) => {
   const s = adminData.shares.find((x) => x.ownerUsername === u.username && x.active);
   return s ? encodeShare(u.items, { name: u.name, showTodo: s.includeTodo, showNotes: s.includeNotes }) : '';
@@ -327,14 +336,14 @@ const adminFilteredList = () => {
   });
 };
 
-const navIcons = { overview: ICONS.grid, library: ICONS.stack, stats: ICONS.chart, share: ICONS.share, admin: ICONS.shield };
+const navIcons = { overview: ICONS.grid, library: ICONS.stack, stats: ICONS.chart, friends: ICONS.friends, share: ICONS.share, admin: ICONS.shield };
 function shell(active) {
-  const navItem = (v, label) => `
-    <a class="nav-item" href="#/${v}" ${active === v ? 'aria-current="page"' : ''}>${navIcons[v]}<span>${label}</span></a>`;
+  const navItem = (v, label, badge = 0) => `
+    <a class="nav-item" href="#/${v}" ${active === v ? 'aria-current="page"' : ''}>${navIcons[v]}<span>${label}</span>${badge ? `<span class="nav-count num">${fInt(badge)}</span>` : ''}</a>`;
   return `
   <aside class="sidebar" id="sidebar">
     <div class="brand">${BRAND}<b>Полкушка</b></div>
-    <nav aria-label="Разделы">${navItem('overview', 'Обзор')}${navItem('library', 'Библиотека')}${navItem('stats', 'Статистика')}${navItem('share', 'Публичный профиль')}${navItem('admin', 'Админ-панель')}</nav>
+    <nav aria-label="Разделы">${navItem('overview', 'Обзор')}${navItem('library', 'Библиотека')}${navItem('stats', 'Статистика')}${navItem('friends', 'Друзья', friendsState.incoming.length)}${navItem('share', 'Публичный профиль')}${navItem('admin', 'Админ-панель')}</nav>
     <div class="bottom">
       <div class="user"><span class="ava">${esc(sharePrefs.name[0].toUpperCase())}</span><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sharePrefs.name)}</span><button class="icon-btn" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button></div>
     </div>
@@ -871,6 +880,70 @@ function viewAdminSystem() {
   </div>`;
 }
 
+/* ---------- друзья ---------- */
+function viewFriends() {
+  const incoming = friendsState.incoming.map(friendUser).filter(Boolean);
+  const friends = friendsOf();
+  const known = new Set([...friendsState.friends, ...friendsState.incoming, ...friendsState.outgoing]);
+  const q = friendsState.findQ.trim().toLowerCase();
+  const found = adminData.users.filter((u) => !known.has(u.id) &&
+    (!q || `${u.name} ${u.username}`.toLowerCase().includes(q))).slice(0, 6);
+  const feed = friendsOf().flatMap((u) => u.items.filter((i) => i.status === 'done' && i.finished).map((i) => ({ u, i })))
+    .sort((a, b) => b.i.finished.localeCompare(a.i.finished)).slice(0, 8);
+  return `
+  ${titleRow('Друзья', `${fInt(friends.length)} друзей · ${fInt(incoming.length)} заявок ждут ответа`)}
+  ${incoming.length ? `
+  <section class="panel" style="margin-bottom:var(--gap)">
+    <header><h2>Заявки в друзья</h2><span class="meta num">${fInt(incoming.length)}</span></header>
+    ${incoming.map((u) => `<div class="row" style="min-height:52px">
+      <span class="ava" style="width:36px;height:36px;border-radius:50%;background:var(--pill-acc-bg);color:var(--pill-acc-ink);display:grid;place-content:center;font-size:13px;font-weight:600">${esc(u.name[0])}</span>
+      <span class="who"><b>${esc(u.name)}</b><span>@${esc(u.username)} · ${fInt(u.items.length)} позиций на полке</span></span>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn" data-accept="${u.id}">Принять</button>
+      <button class="btn ghost" data-decline="${u.id}">Отклонить</button>
+    </div>`).join('')}
+  </section>` : ''}
+  <section class="panel" style="margin-bottom:var(--gap)">
+    <header><h2>Мои друзья</h2><span class="meta num">${fInt(friends.length)}</span></header>
+    ${friends.length ? friends.map((u) => {
+      const st = adminUserStats(u);
+      return `<div class="row" style="min-height:56px">
+        <span class="ava" style="width:36px;height:36px;border-radius:50%;background:var(--pill-acc-bg);color:var(--pill-acc-ink);display:grid;place-content:center;font-size:13px;font-weight:600">${esc(u.name[0])}</span>
+        <span class="who"><b>${esc(u.name)}</b><span>полка: ${fInt(st.doing)} в работе · ${fInt(st.done)} завершено</span></span>
+        <span class="spacer" style="flex:1"></span>
+        <button class="btn" data-open="${u.id}">Полка</button>
+        <button class="btn ghost" data-unfriend="${u.id}" aria-label="Удалить из друзей">${ICONS.x}</button>
+      </div>`;
+    }).join('') : '<div class="empty">Пока никого. Найдите друзей ниже — в демо заявки принимаются сразу.</div>'}
+  </section>
+  <section class="panel" style="margin-bottom:var(--gap)">
+    <header><h2>Лента друзей</h2><span class="meta">завершено недавно</span></header>
+    ${feed.length ? feed.map((f) => `<div class="row" style="min-height:48px">
+      ${cover(f.i, 'm')}
+      <span class="who"><b>${esc(f.i.title)}</b><span>${esc(f.u.name)} · ${TYPES[f.i.type].one.toLowerCase()} · ${esc(shortDate(f.i.finished))}</span></span>
+      <span class="val num">${f.i.rating ? `${f.i.rating}<small style="color:var(--faint)"> / 5</small>` : dash}</span>
+    </div>`).join('') : '<div class="empty">Друзья ещё ничего не завершили.</div>'}
+  </section>
+  <section class="panel">
+    <header><h2>Найти друзей</h2><span class="meta">в демо-каталоге ${fInt(adminData.users.length)}</span></header>
+    <label class="search" style="margin-bottom:var(--sp-2)">${ICONS.search}<input id="friendFind" type="search" placeholder="Имя или логин…" aria-label="Поиск друзей" value="${esc(friendsState.findQ)}"></label>
+    ${found.length ? found.map((u) => `<div class="row" style="min-height:48px">
+      <span class="ava" style="width:32px;height:32px;border-radius:50%;background:var(--raised);color:var(--muted);display:grid;place-content:center;font-size:12px;font-weight:600">${esc(u.name[0])}</span>
+      <span class="who"><b>${esc(u.name)}</b><span>@${esc(u.username)}</span></span>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn" data-add="${u.id}">Добавить</button>
+    </div>`).join('') : `<div class="empty">${q ? 'Никого не нашлось — попробуйте другое имя.' : 'Все пользователи каталога уже у вас в друзьях или в заявках.'}</div>`}
+  </section>`;
+}
+function viewFriend(id) {
+  const u = friendUser(id);
+  if (!u) return `<a class="back-link" href="#/friends">${ICONS.back}Друзья</a><div class="empty">Пользователь не найден — возможно, удалил аккаунт.</div>`;
+  return `
+  <a class="back-link" href="#/friends">${ICONS.back}Друзья</a>
+  ${titleRow(`${u.name}`, `Полка друга · ${fInt(u.items.length)} позиций`)}
+  ${pubBody(u.items, { showTodo: true })}`;
+}
+
 function parseHash() {
   const h = location.hash.replace(/^#\/?/, '');
   if (h.startsWith('p=')) {
@@ -879,6 +952,8 @@ function parseHash() {
   }
   const [seg, id] = h.split('/');
   if (seg === 'item' && id) return { view: 'item', id };
+  if (seg === 'friend' && id) return { view: 'friend', id };
+  if (seg === 'friends') return { view: 'friends' };
   if (seg === 'admin') return { view: 'admin', tab: ['dashboard', 'users', 'shares', 'system'].includes(id) ? id : 'dashboard' };
   if (['overview', 'library', 'stats', 'share'].includes(seg)) return { view: seg };
   return { view: 'overview' };
@@ -888,7 +963,7 @@ function render() {
   const app = $('#app') || document.body;
   const view = state.route.view;
   const guest = view === 'public';
-  const views = { overview: viewOverview, library: viewLibrary, stats: viewStats, share: viewShare, item: () => viewDetail(state.route.id), public: () => viewPublic(), admin: () => viewAdmin() };
+  const views = { overview: viewOverview, library: viewLibrary, stats: viewStats, share: viewShare, item: () => viewDetail(state.route.id), public: () => viewPublic(), admin: () => viewAdmin(), friends: viewFriends, friend: () => viewFriend(state.route.id) };
   if (guest) {
     // гостевая страница — без сайдбара и шапки: одна колонка по центру
     const d = state.route.data;
@@ -899,7 +974,7 @@ function render() {
       <button class="icon-btn pub-theme" id="themeBtn" aria-label="Сменить тему" title="Сменить тему">${THEME.get() === 'dark' ? ICONS.sun : ICONS.moon}</button>`;
   } else {
     app.className = 'app';
-    app.innerHTML = shell(view === 'item' ? 'library' : view === 'admin' ? 'admin' : view);
+    app.innerHTML = shell(view === 'item' ? 'library' : view === 'admin' ? 'admin' : view === 'friend' ? 'friends' : view);
     $('#view').innerHTML = views[view]();
   }
   bindShell(); bindView();
@@ -967,7 +1042,9 @@ function drawCharts() {
     Charts.ring(el('progRing'), { value: pct, label: `${Math.round(pct * 100)}%`, sub: 'пройдено' });
   }
   if (el('pubWeeks')) {
-    const list = state.route.data ? state.route.data.list : [];
+    const list = state.route.data ? state.route.data.list
+      : state.route.view === 'friend' ? (friendUser(state.route.id)?.items || [])
+      : [];
     const wk = weeklyBins(10, list);
     const cur = wk.values.length - 1;
     const hl = wk.values[cur] > 0 ? cur : wk.values.indexOf(Math.max(...wk.values));
@@ -1002,7 +1079,7 @@ function goalsData() {
 }
 
 /* ---------- публичный профиль ---------- */
-function pubBody(list, { preview = false, showTodo = null } = {}) {
+function pubBody(list, { preview = false, showTodo = null, meta = "" } = {}) {
   const s = statsAll(list);
   const hiddenTodo = showTodo === false;
   const shelf = doing(list).slice(0, 8);
@@ -1031,7 +1108,7 @@ function pubBody(list, { preview = false, showTodo = null } = {}) {
       : '<div class="empty">На момент ссылки ничего не читалось и не игралось — всё завершено.</div>'}
   </section>
   <section class="panel" style="margin-top:var(--gap)">
-    <header><h2>Завершено по неделям</h2><span class="meta">10 недель к моменту ссылки</span></header>
+    <header><h2>Завершено по неделям</h2><span class="meta">${meta ? "10 недель · " + meta : "10 недель"}</span></header>
     <div class="chart" id="pubWeeks"></div>
   </section>
   <section class="panel" style="margin-top:var(--gap)">
@@ -1066,7 +1143,7 @@ function viewPublic() {
     <h1>${esc(d.name)}</h1>
     <p class="sub">Личная полка · ${fInt(s.counts.all)} позиций · снимок от ${shortDate(d.date)} · для свежих данных попросите новую ссылку</p>
   </header>
-  ${pubBody(d.list, { showTodo: d.showTodo })}
+  ${pubBody(d.list, { showTodo: d.showTodo, meta: "к моменту ссылки" })}
   <section class="panel" style="margin-top:var(--gap)">
     <div class="data-row">
       <p style="font-size:13px;max-width:60ch">Это снимок, а не живой сайт: полка заморожена на момент ссылки. Свою Полкушку собирают так же — это статичная страница без регистрации.</p>
@@ -1315,6 +1392,50 @@ function bindView() {
         adminData = genAdminData(); saveAdmin(); adminLog('regen_demo', 'демо-данные'); render();
       });
     }
+  }
+
+  if (view === 'friends') {
+    $$('[data-accept]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.accept;
+      friendsState.incoming = friendsState.incoming.filter((x) => x !== id);
+      friendsState.friends.push(id); saveFriends(); render();
+    }));
+    $$('[data-decline]').forEach((b) => b.addEventListener('click', () => {
+      friendsState.incoming = friendsState.incoming.filter((x) => x !== b.dataset.decline);
+      saveFriends(); render();
+    }));
+    $$('[data-open]').forEach((b) => b.addEventListener('click', () => { location.hash = '#/friend/' + b.dataset.open; }));
+    let unfriendArmed = null;
+    $$('[data-unfriend]').forEach((b) => b.addEventListener('click', () => {
+      const id = b.dataset.unfriend;
+      if (unfriendArmed !== id) { unfriendArmed = id; b.title = 'Нажмите ещё раз, чтобы удалить'; b.style.color = 'var(--negative)'; setTimeout(() => { unfriendArmed = null; b.style.color = ''; }, 2500); return; }
+      friendsState.friends = friendsState.friends.filter((x) => x !== id); saveFriends(); render();
+    }));
+    $$('[data-add]').forEach((b) => b.addEventListener('click', () => {
+      friendsState.friends.push(b.dataset.add); saveFriends(); render();
+    }));
+    const fq = $('#friendFind');
+    fq?.addEventListener('input', () => {
+      friendsState.findQ = fq.value;
+      const panel = [...$('#view').querySelectorAll('section.panel')].at(-1);
+      if (!panel) return;
+      const known = new Set([...friendsState.friends, ...friendsState.incoming, ...friendsState.outgoing]);
+      const q = friendsState.findQ.trim().toLowerCase();
+      const found = adminData.users.filter((u) => !known.has(u.id) && (!q || `${u.name} ${u.username}`.toLowerCase().includes(q))).slice(0, 6);
+      const old = panel.querySelector('.row, .empty');
+      if (old) old.parentElement.querySelectorAll(':scope > .row, :scope > .empty').forEach((n) => n.remove());
+      if (found.length) {
+        panel.insertAdjacentHTML('beforeend', found.map((u) => `<div class="row" style="min-height:48px">
+          <span class="ava" style="width:32px;height:32px;border-radius:50%;background:var(--raised);color:var(--muted);display:grid;place-content:center;font-size:12px;font-weight:600">${esc(u.name[0])}</span>
+          <span class="who"><b>${esc(u.name)}</b><span>@${esc(u.username)}</span></span>
+          <span class="spacer" style="flex:1"></span>
+          <button class="btn" data-add="${u.id}">Добавить</button>
+        </div>`).join(''));
+        bindView();
+      } else {
+        panel.insertAdjacentHTML('beforeend', `<div class="empty">${q ? 'Никого не нашлось — попробуйте другое имя.' : 'Все пользователи каталога уже у вас в друзьях или в заявках.'}</div>`);
+      }
+    });
   }
 
   if (view === 'item') {
